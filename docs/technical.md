@@ -1,23 +1,23 @@
 # 技術文件
 
-本文件描述 Java 內網聊天室的架構、通訊格式與限制。編譯和執行方式請參考[專案 README](../README.md)。
+本文件描述 Java 內網聊天室的架構、通訊格式與限制。
 
 ## 架構與檔案職責
 
 Server 使用 TCP `ServerSocket` 接受連線。每個 Client 透過一條 TCP Socket 連線，公開訊息、私訊與群組訊息都由 Server 轉送。
 
-| 檔案 | 職責 |
-| --- | --- |
-| `src/server/Server.java` | 管理 Server、Client 與群組，轉送訊息並輸出事件紀錄。 |
-| `src/server/ClientSession.java` | 處理單一連線的輸入、協定解析與結束。 |
-| `src/client/ChatWindow.java` | View：提供 Swing 介面、聊天分頁與顯示。 |
-| `src/client/ChatModel.java` | Model：保存 GUI 連線、線上使用者、聊天紀錄及臨時 Server 狀態。 |
-| `src/client/ChatController.java` | Controller：處理操作、連線事件、協定訊息及狀態更新。 |
-| `src/client/ChatConnection.java` | 建立 GUI Client 的 Socket 連線、送出初始協定訊息並讀取回應。 |
-| `src/client/Client.java` | 提供命令列介面、觀察模式與聊天指令。 |
-| `src/common/ChatProtocol.java` | 提供 Client 和 Server 共用的協定字串、Base64 編解碼及文字長度常數。 |
-| `src/common/ImageWire.java` / `FileWire.java` / `TransferWire.java` | 定義圖片與一般檔案的分塊傳輸協定前綴與大小上限。 |
-| `src/server/TransferUpload.java` | 處理單一連線的圖片與一般檔案分塊上傳、驗證與轉送。 |
+| 檔案                                                                | 職責                                                                |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `src/server/Server.java`                                            | 管理 Server、Client 與群組，轉送訊息並輸出事件紀錄。                |
+| `src/server/ClientSession.java`                                     | 處理單一連線的輸入、協定解析與結束。                                |
+| `src/client/ChatWindow.java`                                        | View：提供 Swing 介面、聊天分頁與顯示。                             |
+| `src/client/ChatModel.java`                                         | Model：保存 GUI 連線、線上使用者、聊天紀錄及臨時 Server 狀態。      |
+| `src/client/ChatController.java`                                    | Controller：處理操作、連線事件、協定訊息及狀態更新。                |
+| `src/client/ChatConnection.java`                                    | 建立 GUI Client 的 Socket 連線、送出初始協定訊息並讀取回應。        |
+| `src/client/Client.java`                                            | 提供命令列介面、觀察模式與聊天指令。                                |
+| `src/common/ChatProtocol.java`                                      | 提供 Client 和 Server 共用的協定字串、Base64 編解碼及文字長度常數。 |
+| `src/common/ImageWire.java` / `FileWire.java` / `TransferWire.java` | 定義圖片與一般檔案的分塊傳輸協定前綴與大小上限。                    |
+| `src/server/TransferUpload.java`                                    | 處理單一連線的圖片與一般檔案分塊上傳、驗證與轉送。                  |
 
 ## 連線與使用者狀態
 
@@ -43,41 +43,41 @@ GUI 在背景執行緒透過 `ChatConnection` 建立連線並讀取 Socket，再
 
 ### Client 傳給 Server
 
-| 格式 | 用途 |
-| --- | --- |
-| `@observe:v2` | 建立只查看線上名單的連線。 |
-| `@hello:v2:<b64(暱稱)>` | 相容的直接加入方式，必須作為連線第一行。 |
-| `@join:<b64(暱稱)>` | 觀察者以指定暱稱加入聊天。 |
-| `@join` | 使用該連線原有的暱稱加入聊天。 |
-| `@leave` | 離開聊天並繼續接收線上名單。 |
-| `/quit` | 結束連線。 |
-| `@say:<b64(訊息)>` | 傳送公開訊息。 |
-| `@private:<收件人 ID>:<b64(訊息)>` | 依臨時 ID 傳送私訊。 |
-| `@group-create:<b64(群組名稱)>:<成員 ID>,...` | 建立群組。建立者會自動成為成員。 |
-| `@group-add:<群組 ID>:<成員 ID>,...` | 由群組成員邀請線上使用者。 |
-| `@group-send:<群組 ID>:<b64(訊息)>` | 傳送群組訊息。 |
-| `@group-members-request:<群組 ID>` | 查詢群組成員，僅限成員使用。 |
-| `@group-leave:<群組 ID>` | 主動退出指定群組。 |
+| 格式                                          | 用途                                     |
+| --------------------------------------------- | ---------------------------------------- |
+| `@observe:v2`                                 | 建立只查看線上名單的連線。               |
+| `@hello:v2:<b64(暱稱)>`                       | 相容的直接加入方式，必須作為連線第一行。 |
+| `@join:<b64(暱稱)>`                           | 觀察者以指定暱稱加入聊天。               |
+| `@join`                                       | 使用該連線原有的暱稱加入聊天。           |
+| `@leave`                                      | 離開聊天並繼續接收線上名單。             |
+| `/quit`                                       | 結束連線。                               |
+| `@say:<b64(訊息)>`                            | 傳送公開訊息。                           |
+| `@private:<收件人 ID>:<b64(訊息)>`            | 依臨時 ID 傳送私訊。                     |
+| `@group-create:<b64(群組名稱)>:<成員 ID>,...` | 建立群組。建立者會自動成為成員。         |
+| `@group-add:<群組 ID>:<成員 ID>,...`          | 由群組成員邀請線上使用者。               |
+| `@group-send:<群組 ID>:<b64(訊息)>`           | 傳送群組訊息。                           |
+| `@group-members-request:<群組 ID>`            | 查詢群組成員，僅限成員使用。             |
+| `@group-leave:<群組 ID>`                      | 主動退出指定群組。                       |
 
 Server 也將未符合控制訊息格式的非空白行視為公開訊息。目前 Client 使用 `@say:` 傳送公開文字。命令列 Client 會攔截未知指令；公開訊息要以斜線開頭時，使用者可輸入兩個斜線。
 
 ### Server 傳給 Client
 
-| 格式 | 用途 |
-| --- | --- |
-| `@joined:<ID>` | 確認已加入並提供臨時 ID。 |
-| `@error:name` | 暱稱已被線上使用者使用。 |
-| `@error:name-length` | 暱稱超過長度限制。 |
-| `@error:message-length` | 訊息超過長度限制。 |
-| `@error:version` | Client 協定版本不相容。 |
-| `@users:<ID>=<b64(暱稱)>,...` | 完整的線上使用者名單。 |
-| `@pm:<對象 ID>:<b64(對象)>:<b64(顯示文字)>` | 私訊內容或私訊錯誤提示。 |
-| `@group:<群組 ID>:<b64(群組名稱)>:<b64(顯示文字)>` | 群組建立、成員加入通知或群組訊息。 |
-| `@group-error:<b64(提示文字)>` | 群組操作失敗的提示。 |
-| `@group-members:<群組 ID>:<b64(群組名稱)>:<b64(暱稱)>,...` | 回傳群組成員名單。 |
-| `@group-left:<群組 ID>` | 確認使用者已退出群組。 |
-| `@notice:<b64(提示文字)>` | 一般錯誤或狀態提示。 |
-| 一般文字 | 公開聊天訊息或加入、離開通知。 |
+| 格式                                                       | 用途                               |
+| ---------------------------------------------------------- | ---------------------------------- |
+| `@joined:<ID>`                                             | 確認已加入並提供臨時 ID。          |
+| `@error:name`                                              | 暱稱已被線上使用者使用。           |
+| `@error:name-length`                                       | 暱稱超過長度限制。                 |
+| `@error:message-length`                                    | 訊息超過長度限制。                 |
+| `@error:version`                                           | Client 協定版本不相容。            |
+| `@users:<ID>=<b64(暱稱)>,...`                              | 完整的線上使用者名單。             |
+| `@pm:<對象 ID>:<b64(對象)>:<b64(顯示文字)>`                | 私訊內容或私訊錯誤提示。           |
+| `@group:<群組 ID>:<b64(群組名稱)>:<b64(顯示文字)>`         | 群組建立、成員加入通知或群組訊息。 |
+| `@group-error:<b64(提示文字)>`                             | 群組操作失敗的提示。               |
+| `@group-members:<群組 ID>:<b64(群組名稱)>:<b64(暱稱)>,...` | 回傳群組成員名單。                 |
+| `@group-left:<群組 ID>`                                    | 確認使用者已退出群組。             |
+| `@notice:<b64(提示文字)>`                                  | 一般錯誤或狀態提示。               |
+| 一般文字                                                   | 公開聊天訊息或加入、離開通知。     |
 
 ## 訊息與群組
 
@@ -102,7 +102,6 @@ Server 主控台顯示使用者加入、主動離開或連線中斷的時間與�
 - 暱稱僅在使用者線上時保持唯一。臨時 ID 無法驗證重新上線的人是否為同一人。
 - v2 協定與舊版不相容，需要同時更新 Server、GUI Client 和命令列 Client。
 - GUI 在 Server 斷線後不會自動重新連線。Client 與 Server 均不保存離線訊息。
-- 本機 TCP 測試涵蓋暱稱重用、私訊隔離、群組與命令列指令；本機 GUI 已測試連線及訊息收發。完整 GUI 操作與兩台實體電腦跨網路連線尚未完整驗證。
 
 ## 執行測試
 

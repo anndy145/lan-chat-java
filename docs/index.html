@@ -5,18 +5,122 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LAN Chat｜專案展示</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f8fc;color:#15233e;font-family:"Segoe UI","Microsoft JhengHei",sans-serif}main{min-height:100vh;display:grid;place-items:center;padding:28px}.card{width:min(100%,680px);background:white;border:1px solid #e1e8f2;border-radius:24px;padding:clamp(28px,6vw,54px);box-shadow:0 22px 65px #1d355713}.eyebrow{font-size:14px;font-weight:700;letter-spacing:.12em;color:#4269bd}h1{font-size:clamp(38px,8vw,64px);letter-spacing:-.04em;line-height:1.05;margin:16px 0}p{font-size:17px;line-height:1.8;color:#4d5d77}.video{margin-top:30px;background:#eff4ff;border:1px solid #dbe6fb;border-radius:16px;padding:22px}.video h2{font-size:18px;margin:0 0 6px}.video p{font-size:15px;margin:0}.button{display:inline-block;background:#285bd7;color:white;border-radius:10px;padding:12px 18px;text-decoration:none;font-weight:700;margin-top:15px}.button:hover{background:#1b46ac}.links{margin-top:28px}.links a{color:#285bd7;font-weight:600}
+:root{color-scheme:light;--bg:#f6f8fc;--card:#fff;--text:#15233e;--muted:#4d5d77;--accent:#285bd7;--accent-hover:#1b46ac;--border:#d7e0ee;--panel:#eff4ff;--shadow:#1d355713}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#11151d;--card:#1b222e;--text:#edf2fb;--muted:#c0cddd;--accent:#a8c5ff;--accent-hover:#d0e0ff;--border:#4b5b73;--panel:#252f40;--shadow:#0005}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI","Microsoft JhengHei",sans-serif}
+main{min-height:100vh;display:grid;place-items:center;padding:28px}
+.card{width:min(100%,680px);background:var(--card);border:1px solid var(--border);border-radius:24px;padding:clamp(28px,6vw,54px);box-shadow:0 22px 65px var(--shadow)}
+.controls{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:30px}
+.control{border:1px solid var(--border);border-radius:9px;background:var(--card);color:var(--text);padding:9px 12px;cursor:pointer;font:inherit;font-size:14px;font-weight:600}
+.control:hover{background:var(--panel)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.eyebrow{font-size:14px;font-weight:700;letter-spacing:.12em;color:var(--accent)}
+h1{font-size:clamp(38px,8vw,64px);letter-spacing:-.04em;line-height:1.05;margin:16px 0}
+p{font-size:17px;line-height:1.8;color:var(--muted)}
+.video{margin-top:30px;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:22px}
+.video h2{font-size:18px;margin:0 0 6px}
+.video p{font-size:15px;margin:0}
+.button{display:inline-block;background:#285bd7;color:white;border-radius:10px;padding:12px 18px;text-decoration:none;font-weight:700;margin-top:15px}
+.button:hover{background:#1b46ac}
+.button[hidden]{display:none}
+.links{margin-top:28px}.links a{color:var(--accent);font-weight:600}.links a:hover{color:var(--accent-hover)}
 </style>
 </head>
-<body><main><article class="card"><div class="eyebrow">JAVA · TCP SOCKET</div><h1>LAN Chat</h1><p>以 Java 打造的內網聊天室，支援公開聊天、私人訊息、群組及檔案分享。</p><section class="video"><h2>專案展示影片</h2><p id="video-status">影片準備中，完成後將在此提供連結。</p><a id="video-link" class="button" hidden>觀看 YouTube 影片 →</a></section><div class="links"><a href="https://github.com/anndy145/lan-chat-java">查看 GitHub 專案 →</a></div></article></main>
+<body>
+<main>
+  <article class="card">
+    <div class="controls">
+      <button class="control" id="language-toggle" type="button">English</button>
+      <button class="control" id="theme-toggle" type="button">深色模式</button>
+    </div>
+    <div class="eyebrow">JAVA · TCP SOCKET</div>
+    <h1>LAN Chat</h1>
+    <p id="description">以 Java 打造的內網聊天室，支援公開聊天、私人訊息、群組及檔案分享。</p>
+    <section class="video">
+      <h2 id="video-title">專案展示影片</h2>
+      <a id="video-link" class="button" target="_blank" rel="noopener noreferrer" hidden>觀看 YouTube 影片 →</a>
+    </section>
+    <div class="links"><a id="github-link" href="https://github.com/anndy145/lan-chat-java">查看 GitHub 專案 →</a></div>
+  </article>
+</main>
 <script>
-// 將影片網址填入引號內，儲存後重新發布。
-const YOUTUBE_URL = "";
-if (YOUTUBE_URL) {
-  const link = document.getElementById("video-link");
-  link.href = YOUTUBE_URL;
-  link.hidden = false;
-  document.getElementById("video-status").textContent = "觀看 LAN Chat 功能展示。";
+const YOUTUBE_URL = "https://www.youtube.com/";
+
+const translations = {
+  "zh-Hant": {
+    title: "LAN Chat｜專案展示",
+    description: "以 Java 打造的內網聊天室，支援公開聊天、私人訊息、群組及檔案分享。",
+    videoTitle: "專案展示影片",
+    videoLink: "觀看 YouTube 影片 →",
+    github: "查看 GitHub 專案 →",
+    language: "English",
+    dark: "深色模式",
+    light: "淺色模式"
+  },
+  en: {
+    title: "LAN Chat | Project Demo",
+    description: "A Java LAN chat application with public chat, private messages, groups, and file sharing.",
+    videoTitle: "Project demo video",
+    videoLink: "Watch on YouTube →",
+    github: "View the GitHub project →",
+    language: "繁體中文",
+    dark: "Dark mode",
+    light: "Light mode"
+  }
+};
+
+let language = "zh-Hant";
+let theme = "light";
+try {
+  const savedLanguage = localStorage.getItem("lan-chat-language");
+  const savedTheme = localStorage.getItem("lan-chat-theme");
+  if (savedLanguage === "en" || savedLanguage === "zh-Hant") language = savedLanguage;
+  if (savedTheme === "light" || savedTheme === "dark") theme = savedTheme;
+} catch (error) {
+  // 偏好設定無法讀取時使用預設值。
 }
+
+const languageButton = document.getElementById("language-toggle");
+const themeButton = document.getElementById("theme-toggle");
+const videoLink = document.getElementById("video-link");
+
+function render() {
+  const text = translations[language];
+  document.documentElement.lang = language;
+  document.documentElement.dataset.theme = theme;
+  document.title = text.title;
+  document.getElementById("description").textContent = text.description;
+  document.getElementById("video-title").textContent = text.videoTitle;
+  document.getElementById("github-link").textContent = text.github;
+  videoLink.textContent = text.videoLink;
+  videoLink.hidden = !YOUTUBE_URL;
+  if (YOUTUBE_URL) videoLink.href = YOUTUBE_URL;
+  languageButton.textContent = text.language;
+  themeButton.textContent = theme === "light" ? text.dark : text.light;
+}
+
+function savePreference(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch (error) {
+    // 瀏覽器禁止儲存時仍可切換目前畫面。
+  }
+}
+
+languageButton.addEventListener("click", () => {
+  language = language === "zh-Hant" ? "en" : "zh-Hant";
+  savePreference("lan-chat-language", language);
+  render();
+});
+
+themeButton.addEventListener("click", () => {
+  theme = theme === "light" ? "dark" : "light";
+  savePreference("lan-chat-theme", theme);
+  render();
+});
+
+render();
 </script>
-</body></html>
+</body>
+</html>

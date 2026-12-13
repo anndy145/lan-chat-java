@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LAN Chat｜專案展示</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f8fc;color:#15233e;font-family:"Segoe UI","Microsoft JhengHei",sans-serif}main{min-height:100vh;display:grid;place-items:center;padding:28px}.card{width:min(100%,680px);background:white;border:1px solid #e1e8f2;border-radius:24px;padding:clamp(28px,6vw,54px);box-shadow:0 22px 65px #1d355713}.eyebrow{font-size:14px;font-weight:700;letter-spacing:.12em;color:#4269bd}h1{font-size:clamp(38px,8vw,64px);letter-spacing:-.04em;line-height:1.05;margin:16px 0}p{font-size:17px;line-height:1.8;color:#4d5d77}.video{margin-top:30px;background:#eff4ff;border:1px solid #dbe6fb;border-radius:16px;padding:22px}.video h2{font-size:18px;margin:0 0 6px}.video p{font-size:15px;margin:0}.button{display:inline-block;background:#285bd7;color:white;border-radius:10px;padding:12px 18px;text-decoration:none;font-weight:700;margin-top:15px}.button:hover{background:#1b46ac}.links{margin-top:28px}.links a{color:#285bd7;font-weight:600}
+</style>
+</head>
+<body><main><article class="card"><div class="eyebrow">JAVA · TCP SOCKET</div><h1>LAN Chat</h1><p>以 Java 打造的內網聊天室，支援公開聊天、私人訊息、群組及檔案分享。</p><section class="video"><h2>專案展示影片</h2><p id="video-status">影片準備中，完成後將在此提供連結。</p><a id="video-link" class="button" hidden>觀看 YouTube 影片 →</a></section><div class="links"><a href="https://github.com/anndy145/lan-chat-java">查看 GitHub 專案 →</a></div></article></main>
+<script>
+// 將影片網址填入引號內，儲存後重新發布。
+const YOUTUBE_URL = "";
+if (YOUTUBE_URL) {
+  const link = document.getElementById("video-link");
+  link.href = YOUTUBE_URL;
+  link.hidden = false;
+  document.getElementById("video-status").textContent = "觀看 LAN Chat 功能展示。";
+}
+</script>
+</body></html>

@@ -3,6 +3,7 @@ package client;
 import client.ChatModel.OnlineUser;
 
 import java.awt.BorderLayout;
+import java.awt.FileDialog;
 import java.awt.Dimension;
 import java.awt.Rectangle;
 import java.awt.geom.Arc2D;
@@ -43,8 +44,6 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextPane;
 import javax.swing.JTextArea;
-import javax.swing.JFileChooser;
-import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.text.BadLocationException;
 import java.nio.file.Path;
 import java.nio.file.Files;
@@ -686,19 +685,23 @@ public class ChatWindow extends JFrame {
     }
 
     Path choosePicture() {
-        JFileChooser chooser = new JFileChooser();
-        chooser.setFileFilter(new FileNameExtensionFilter("PNG and JPEG images", "png", "jpg", "jpeg"));
-        return chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION
-                ? chooser.getSelectedFile().toPath()
-                : null;
+        FileDialog dialog = new FileDialog(this, "Select a PNG or JPEG image", FileDialog.LOAD);
+        dialog.setFile("*.png;*.jpg;*.jpeg");
+        dialog.setVisible(true);
+        String file = dialog.getFile();
+        if (file == null) return null;
+        if (!ChatImages.hasImageName(file)) {
+            showMessage("Select a PNG or JPEG image.");
+            return null;
+        }
+        return Path.of(dialog.getDirectory(), file);
     }
 
     List<Path> chooseFiles() {
-        JFileChooser chooser = new JFileChooser();
-        chooser.setMultiSelectionEnabled(true);
-        chooser.setDialogTitle("Send files (up to 20 MiB each)");
-        if (chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) return List.of();
-        return java.util.Arrays.stream(chooser.getSelectedFiles()).map(java.io.File::toPath).toList();
+        FileDialog dialog = new FileDialog(this, "Send files (up to 20 MiB each)", FileDialog.LOAD);
+        dialog.setMultipleMode(true);
+        dialog.setVisible(true);
+        return java.util.Arrays.stream(dialog.getFiles()).map(java.io.File::toPath).toList();
     }
 
     boolean confirmFiles(List<Path> files, String title) {
@@ -791,11 +794,11 @@ public class ChatWindow extends JFrame {
     }
 
     private void saveBytes(String filename, byte[] bytes, String kind) {
-        JFileChooser chooser = new JFileChooser();
-        chooser.setSelectedFile(new java.io.File(filename));
-        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION)
-            return;
-        Path destination = chooser.getSelectedFile().toPath();
+        FileDialog dialog = new FileDialog(this, "Save " + kind, FileDialog.SAVE);
+        dialog.setFile(filename);
+        dialog.setVisible(true);
+        if (dialog.getFile() == null) return;
+        Path destination = Path.of(dialog.getDirectory(), dialog.getFile());
         boolean replace = Files.exists(destination);
         if (replace && JOptionPane.showConfirmDialog(this, destination.getFileName() + " already exists. Replace it?",
                 "Confirm save", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE) != JOptionPane.YES_OPTION)
